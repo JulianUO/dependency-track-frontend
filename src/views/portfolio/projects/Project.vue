@@ -382,6 +382,16 @@
         <project-findings :key="this.uuid" :uuid="this.uuid" />
       </b-tab>
       <b-tab
+        ref="attackpaths"
+        v-if="isShowFindings"
+        @click="routeTo('attackPaths')"
+      >
+        <template v-slot:title>
+          <i class="fa fa-link"></i> {{ $t('message.attack_path_tab') }}
+        </template>
+        <project-attack-paths :key="this.uuid" :uuid="this.uuid" />
+      </b-tab>
+      <b-tab
         ref="policyviolations"
         v-if="isShowPolicyViolations"
         @click="routeTo('policyViolations')"
@@ -447,6 +457,7 @@ import ProjectUploadBomModal from './ProjectUploadBomModal.vue';
 import ProjectUploadVexModal from './ProjectUploadVexModal.vue';
 import ProjectExportModal from './ProjectExportModal.vue';
 import ProjectFindings from './ProjectFindings.vue';
+import ProjectAttackPaths from './ProjectAttackPaths.vue';
 import ProjectPolicyViolations from './ProjectPolicyViolations.vue';
 import ExternalReferencesDropdown from '../../components/ExternalReferencesDropdown.vue';
 
@@ -459,6 +470,7 @@ export default {
   components: {
     ProjectPolicyViolations,
     ProjectFindings,
+    ProjectAttackPaths,
     ProjectAddVersionModal,
     ProjectUploadBomModal,
     ProjectUploadVexModal,
