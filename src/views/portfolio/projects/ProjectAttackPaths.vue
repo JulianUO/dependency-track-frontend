@@ -61,8 +61,17 @@
               class="badge text-bg-secondary"
               >{{ $t('message.requires_user_interaction') }}</span
             >
+            <span
+              v-for="condition in chain.conditions"
+              :key="condition"
+              class="badge text-bg-warning"
+              >{{ conditionName(condition) }}</span
+            >
           </b-card-header>
           <b-card-body>
+            <p v-if="chain.conditions.length" class="text-muted">
+              {{ $t('message.attack_chain_conditional') }}
+            </p>
             <ol class="d-flex flex-wrap align-items-stretch gap-2 p-0 m-0">
               <li
                 v-for="(step, stepIndex) in chain.steps"
@@ -279,6 +288,15 @@ const CAPABILITY_LABELS = {
   ADMIN_ACCESS: () => t('message.capability_admin_access'),
   CODE_EXECUTION: () => t('message.capability_code_execution'),
 };
+
+const CONDITION_LABELS = {
+  SPECIFIC_CONDITIONS: () => t('message.condition_specific_conditions'),
+  OPTIONAL_DEPENDENCY: () => t('message.condition_optional_dependency'),
+};
+
+function conditionName(condition) {
+  return CONDITION_LABELS[condition]();
+}
 
 function capabilityNames(capabilities) {
   return capabilities.length
