@@ -17,6 +17,9 @@
       <h5>{{ $t('message.attack_chains') }}</h5>
       <p v-if="!result.chains.length">{{ $t('message.no_attack_chains') }}</p>
       <template v-else>
+        <p v-if="result.chains.length >= MAX_CHAINS" class="text-muted">
+          {{ $t('message.attack_chains_truncated', { count: MAX_CHAINS }) }}
+        </p>
         <div
           class="btn-group mb-3"
           role="group"
@@ -39,7 +42,10 @@
           class="mb-3 attack-chain"
           no-body
         >
-          <b-card-header class="d-flex align-items-center gap-2">
+          <b-card-header
+            :id="`chain-${chainIndex}-header`"
+            class="d-flex align-items-center gap-2"
+          >
             <span
               class="badge"
               :class="`severity-${chain.combined_severity.toLowerCase()}-bg`"
@@ -91,13 +97,21 @@
                 number: chain.break_step_index + 1,
               })
             }}
-            <b-link class="ms-2" @click="toggle(chain)">{{
-              expandedChain === chainKey(chain)
-                ? $t('message.hide_findings')
-                : $t('message.show_findings')
-            }}</b-link>
+            <b-button
+              variant="link"
+              class="ms-2 p-0 align-baseline"
+              :aria-expanded="expandedChain === chainKey(chain)"
+              :aria-controls="`chain-${chainIndex}-findings`"
+              :aria-describedby="`chain-${chainIndex}-header`"
+              @click="toggle(chain)"
+              >{{
+                expandedChain === chainKey(chain)
+                  ? $t('message.hide_findings')
+                  : $t('message.show_findings')
+              }}</b-button
+            >
             <ul
-              v-if="expandedChain === chainKey(chain)"
+              v-show="expandedChain === chainKey(chain)"
               :id="`chain-${chainIndex}-findings`"
               class="list-unstyled d-flex flex-wrap gap-3 mt-2 mb-0"
             >
@@ -108,6 +122,21 @@
                 <attack-path-finding :finding="finding" />
               </li>
             </ul>
+            <div
+              v-if="
+                expandedChain === chainKey(chain) &&
+                breakStep(chain).candidate_count >
+                  breakStep(chain).candidates.length
+              "
+              class="text-muted mt-2"
+            >
+              {{
+                $t('message.showing_findings_of', {
+                  shown: breakStep(chain).candidates.length,
+                  count: breakStep(chain).candidate_count,
+                })
+              }}
+            </div>
           </b-card-footer>
         </b-card>
       </template>
@@ -191,6 +220,9 @@ import {
   filterChains,
   SEVERITIES,
 } from './attackPaths';
+
+// The API returns no more than this.
+const MAX_CHAINS = 50;
 
 const props = defineProps({
   uuid: { type: String, required: true },
